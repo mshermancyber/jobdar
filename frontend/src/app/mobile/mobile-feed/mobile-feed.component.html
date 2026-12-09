@@ -1,0 +1,120 @@
+<!-- Pull-to-Refresh Indicator -->
+<div class="pull-indicator" [style.height.px]="pullDelta()" [class.active]="pullDelta() >= 60" [class.refreshing]="refreshing()">
+  @if (refreshing()) {
+    <span class="spinner"></span>
+  } @else {
+    <span class="pull-icon">{{ pullDelta() >= 60 ? '↓ Release to refresh' : '↓ Pull to refresh' }}</span>
+  }
+</div>
+
+<!-- Scrollable Container -->
+<div class="feed-container" #scrollContainer>
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="skeleton-list">
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="skeleton-card">
+          <div class="skeleton-line skeleton-title"></div>
+          <div class="skeleton-line skeleton-subtitle"></div>
+          <div class="skeleton-line skeleton-text"></div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (!loading() && error()) {
+    <div class="state-container">
+      <div class="state-icon error-icon">⚠</div>
+      <p class="state-message">{{ error() }}</p>
+      <button class="btn btn-primary" (click)="fetchJobs()">Retry</button>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!loading() && !error() && jobs().length === 0) {
+    <div class="state-container">
+      <div class="state-icon empty-icon">📋</div>
+      <p class="state-message">No jobs found</p>
+      <p class="state-subtitle">Pull down to refresh or check back later.</p>
+    </div>
+  }
+
+  <!-- Job Cards -->
+  @if (!loading() && !error() && jobs().length > 0) {
+    <div class="cards-list">
+      @for (job of jobs(); track job.id) {
+        <div class="card-wrapper">
+          <!-- Background indicators -->
+          <div class="swipe-indicators">
+            <div class="indicator-left" [class.visible]="swipingJobId() === job.id && swipeDirection() === 'left'">
+              <span>Hide</span>
+            </div>
+            <div class="indicator-right" [class.visible]="swipingJobId() === job.id && swipeDirection() === 'right'">
+              <span>Apply</span>
+            </div>
+          </div>
+
+          <!-- Card -->
+          <a
+            class="job-card"
+            [attr.data-job-id]="job.id"
+            [routerLink]="['/mobile/detail', job.id]"
+            [style.transform]="getSwipeTransform(job.id)"
+            [style.opacity]="getSwipeOpacity(job.id)"
+            [class.swiping]="isCardSwiping(job.id)"
+          >
+            <div class="card-inner">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3 class="job-title">{{ job.title }}</h3>
+                  <p class="job-company">{{ job.company }}</p>
+                </div>
+                <span class="match-badge" [class]="scoreClass(job.matchScore)">
+                  {{ job.matchScore }}%
+                </span>
+              </div>
+
+              <div class="card-details">
+                <span class="job-location">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  {{ job.location }}
+                </span>
+
+                @if (formatSalary(job); as salary) {
+                  <span class="job-salary">{{ salary }}</span>
+                }
+              </div>
+
+              @if (job.matchedSkills && job.matchedSkills.length > 0) {
+                <div class="card-skills">
+                  @for (skill of job.matchedSkills.slice(0, 3); track skill) {
+                    <span class="skill-tag">{{ skill }}</span>
+                  }
+                  @if (job.matchedSkills.length > 3) {
+                    <span class="skill-tag skill-more">+{{ job.matchedSkills.length - 3 }}</span>
+                  }
+                </div>
+              }
+
+              <div class="card-footer">
+                <span class="job-date">{{ (job.createdAt || job.postedAt) | date:'mediumDate' }}</span>
+                @if (job.source) {
+                  <span class="job-source">{{ job.source }}</span>
+                }
+              </div>
+            </div>
+          </a>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- Toast -->
+@if (toastVisible()) {
+  <div class="toast">{{ toastMessage() }}</div>
+}

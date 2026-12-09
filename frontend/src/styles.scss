@@ -1,0 +1,73 @@
+/* ===== Mobile Global Styles ===== */
+
+/* iOS smooth scrolling */
+.mobile-scroll {
+  -webkit-overflow-scrolling: touch;
+  overflow-y: auto;
+}
+
+/* Prevent 300ms tap delay */
+.mobile-view {
+  touch-action: manipulation;
+}
+
+/* Safe area utility classes */
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.safe-area-left {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+.safe-area-right {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Dark mode defaults for mobile */
+@media (prefers-color-scheme: dark) {
+  .mobile-view {
+    background-color: #121212;
+    color: #e0e0e0;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  .mobile-view {
+    background-color: #f5f5f5;
+    color: #1a1a1a;
+  }
+}
+
+/* Minimum touch target size */
+.mobile-view button,
+.mobile-view a.btn,
+.mobile-view [role="button"],
+.mobile-view input[type="submit"],
+.mobile-view .clickable {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* iOS rubber-band bounce prevention on fixed elements */
+.mobile-view .no-bounce {
+  overscroll-behavior: none;
+}
+
+/* Responsive font sizing */
+.mobile-view {
+  font-size: 16px; /* Prevents iOS zoom on input focus */
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Smooth tap highlight */
+.mobile-view * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Active state for touch feedback */
+.mobile-view .touch-feedback:active {
+  opacity: 0.7;
+  transition: opacity 0.1s;
+}

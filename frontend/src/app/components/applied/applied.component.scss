@@ -1,0 +1,655 @@
+/* Applied Jobs CRM Styles */
+
+.applied-layout {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.applied-main {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.search-bar {
+  margin-top: 0.75rem;
+}
+
+.search-input {
+  width: 100%;
+  max-width: 400px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card-bg);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.search-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+.search-input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+/* ================================
+   CRM Table
+   ================================ */
+
+.table-container {
+  overflow-x: auto;
+}
+
+.crm-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.crm-table th,
+.crm-table td {
+  padding: 0.5rem 0.375rem;
+  text-align: left;
+  font-size: 0.8125rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.crm-table th {
+  font-weight: 600;
+  font-size: 0.675rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-secondary);
+  background: var(--color-bg);
+  white-space: nowrap;
+}
+
+.crm-table td:nth-child(1) {
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.crm-table td:nth-child(2) {
+  min-width: 200px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.crm-table td:nth-child(4),
+.crm-table td:nth-child(5),
+.crm-table td:nth-child(6),
+.crm-table td:nth-child(7) {
+  white-space: nowrap;
+}
+
+.crm-table tbody tr:hover {
+  background: var(--color-bg);
+}
+
+.job-link {
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.date-cell {
+  color: var(--color-text-secondary);
+}
+
+.actions-cell {
+  display: flex;
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+
+.text-muted {
+  color: var(--color-text-secondary);
+}
+
+/* ================================
+   Status Select
+   ================================ */
+
+.status-select {
+  padding: 0.2rem 0.4rem;
+  font-size: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card-bg);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+/* ================================
+   Inline Editing
+   ================================ */
+
+.editable-field {
+  cursor: pointer;
+  display: inline-block;
+  min-width: 60px;
+  padding: 0.125rem 0.25rem;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.editable-field:hover {
+  border-color: var(--color-border);
+  background: var(--color-bg);
+}
+
+.editable-field.empty {
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+.inline-input {
+  width: 100%;
+  min-width: 80px;
+  padding: 0.125rem 0.25rem;
+  font-size: 0.8125rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 4px;
+  background: var(--color-card-bg);
+  color: var(--color-text);
+  outline: none;
+  font-family: inherit;
+}
+
+.inline-input:focus {
+  box-shadow: 0 0 0 2px var(--color-primary-light);
+}
+
+/* ================================
+   Interview Count Button
+   ================================ */
+
+.interview-count-btn {
+  font-weight: 600;
+  min-width: 2rem;
+}
+
+/* ================================
+   Interview Type Badge
+   ================================ */
+
+.interview-type-badge {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-left: 0.25rem;
+}
+
+.type-phone {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+}
+
+.type-technical {
+  background: rgba(168, 85, 247, 0.15);
+  color: #c084fc;
+}
+
+.type-behavioral {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+
+.type-onsite {
+  background: rgba(234, 179, 8, 0.15);
+  color: #facc15;
+}
+
+.type-final {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+[data-theme="light"] .type-phone { background: #dbeafe; color: #1d4ed8; }
+[data-theme="light"] .type-technical { background: #f3e8ff; color: #7e22ce; }
+[data-theme="light"] .type-behavioral { background: #dcfce7; color: #166534; }
+[data-theme="light"] .type-onsite { background: #fef9c3; color: #854d0e; }
+[data-theme="light"] .type-final { background: #fef2f2; color: #991b1b; }
+
+.next-interview {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+.next-time {
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.field-error {
+  color: var(--color-danger);
+  font-size: 0.6875rem;
+  margin-top: 0.125rem;
+  display: block;
+}
+
+/* ================================
+   Interview Detail Row
+   ================================ */
+
+.interview-detail-row td {
+  background: var(--color-bg);
+  padding: 0;
+}
+
+.interview-detail-panel {
+  padding: 0.75rem 1rem;
+}
+
+.interview-detail-panel h4 {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--color-text);
+}
+
+.interview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.interview-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  padding: 0.25rem 0;
+}
+
+.iv-date {
+color: var(--color-text-secondary);
+min-width: 100px;
+}
+
+.iv-time {
+color: var(--color-primary);
+font-weight: 500;
+font-size: 0.75rem;
+min-width: 70px;
+}
+
+.iv-notes {
+color: var(--color-text-secondary);
+font-style: italic;
+font-size: 0.75rem;
+}
+
+.next-interview-time {
+color: var(--color-primary);
+font-size: 0.6875rem;
+font-weight: 500;
+}
+
+.iv-time {
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  min-width: 120px;
+}
+
+.iv-notes {
+  color: var(--color-text-secondary);
+  font-style: italic;
+  font-size: 0.75rem;
+}
+
+.iv-delete {
+  margin-left: auto;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.625rem;
+  line-height: 1;
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+
+.interview-entry:hover .iv-delete {
+  opacity: 1;
+}
+
+.btn-xs {
+  padding: 0.15rem 0.35rem;
+  font-size: 0.625rem;
+  line-height: 1;
+  border-radius: 3px;
+}
+
+/* ================================
+   Mobile Cards
+   ================================ */
+
+.mobile-only { display: none; }
+.desktop-only { display: block; }
+
+.mobile-card {
+  margin-bottom: 0.75rem;
+}
+
+.mobile-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+
+.mobile-company {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.mobile-field-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+  font-size: 0.8125rem;
+}
+
+.mobile-label {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  min-width: 80px;
+}
+
+.mobile-interview-detail {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.mobile-interview-detail h4 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 0.375rem;
+}
+
+.mobile-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.badge {
+  text-transform: capitalize;
+}
+
+/* ================================
+   Modal Overlay
+   ================================ */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 420px;
+  margin: 1rem;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-card h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 0.25rem;
+}
+
+.modal-subtitle {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 1rem;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  justify-content: flex-end;
+}
+
+/* ================================
+   Edit Modal
+   ================================ */
+
+.edit-modal {
+  max-width: 600px;
+  width: 100%;
+}
+
+.edit-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.edit-modal-header h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.close-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 1.25rem;
+  cursor: pointer;
+  padding: 0 0.25rem;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  color: var(--color-text);
+}
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.form-row-3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.contact-section {
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.75rem;
+}
+
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.notes-input {
+  resize: vertical;
+  min-height: 60px;
+  font-family: inherit;
+}
+
+.interviews-section {
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.75rem;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.section-header h4 {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.row-selected {
+  background: var(--color-bg) !important;
+}
+
+/* Table title cell */
+.title-cell {
+  max-width: 280px;
+}
+
+.contact-hint {
+  display: block;
+  font-size: 0.6875rem;
+  color: var(--color-text-secondary);
+  margin-top: 0.125rem;
+}
+
+.contact-hint span {
+  margin-right: 0.5rem;
+}
+
+/* ================================
+   Responsive
+   ================================ */
+
+@media (max-width: 768px) {
+  .mobile-only { display: block; }
+  .desktop-only { display: none; }
+
+  .applied-layout {
+    flex-direction: column;
+  }
+
+  .applied-main {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .modal-card {
+    margin: 0.5rem;
+    padding: 1rem;
+  }
+}
+
+/* ── Status pipeline chips ─────────────────────────────────────── */
+.pipeline-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.pipeline-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border, #333);
+  background: transparent;
+  color: var(--color-text, #ddd);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+
+  &:hover { border-color: var(--color-primary, #4f8cff); }
+
+  &.active {
+    background: var(--color-primary, #4f8cff);
+    border-color: var(--color-primary, #4f8cff);
+    color: #fff;
+    .chip-count { background: rgba(255, 255, 255, 0.25); color: #fff; }
+  }
+}
+
+.chip-count {
+  background: var(--color-border, #333);
+  border-radius: 999px;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.chip-offer.active { background: #1f9d55; border-color: #1f9d55; }
+.chip-interviewing.active { background: #2b6cb0; border-color: #2b6cb0; }
+.chip-rejected.active { background: #c53030; border-color: #c53030; }
+.chip-followup.active { background: #b7791f; border-color: #b7791f; }
+
+/* ── Follow-up badge ───────────────────────────────────────────── */
+.followup-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(183, 121, 31, 0.18);
+  color: #e9a23b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+
+/* Stats panel */
+.chip-stats.active { background: rgba(110,168,254,0.15); border-color: var(--color-primary); }
+.stats-panel { margin-top: 1rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-card-bg); }
+.stats-headline { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; }
+.stat-tile { display: flex; flex-direction: column; align-items: center; padding: 0.75rem; border-radius: 6px; background: var(--color-bg); }
+.stat-tile .stat-value { font-size: 1.5rem; font-weight: 700; }
+.stat-tile .stat-label { font-size: 0.72rem; color: var(--color-text-secondary); text-align: center; }
+.stats-section { margin-top: 1.25rem; }
+.stats-title { font-size: 0.85rem; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; margin-bottom: 0.5rem; }
+.weekly-bars { display: flex; align-items: flex-end; gap: 0.5rem; height: 110px; }
+.weekly-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.weekly-col .weekly-bar { width: 100%; max-width: 48px; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--color-primary); }
+.weekly-col .weekly-count { font-size: 0.72rem; margin-top: 0.25rem; }
+.weekly-col .weekly-label { font-size: 0.65rem; color: var(--color-text-secondary); }
+.stats-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.stats-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.stats-table th { text-align: left; color: var(--color-text-secondary); font-weight: 600; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--color-border); }
+.stats-table td { padding: 0.35rem 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.stats-table .stats-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,0 +1,108 @@
+<div class="calendar-panel">
+  <!-- Month Navigation -->
+  <div class="calendar-header">
+    <button class="month-nav-btn" (click)="prevMonth()" aria-label="Previous month">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+    <span class="month-label">{{ monthLabel() }}</span>
+    <button class="month-nav-btn" (click)="nextMonth()" aria-label="Next month">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Calendar Grid -->
+  <div class="calendar-grid">
+    @for (name of dayNames; track name) {
+      <div class="calendar-day-header">{{ name }}</div>
+    }
+    @for (day of days(); track day.date + (day.day ?? 'x')) {
+      <button
+        class="calendar-day"
+        [class.other-month]="!day.date"
+        [class.today]="day.isToday"
+        [class.selected]="day.date === selectedDate()"
+        [class.has-interview]="day.interviewCount > 0"
+        (click)="onDateClick(day)"
+        [disabled]="!day.date"
+      >
+        <span class="day-number">{{ day.day }}</span>
+        @if (day.interviewCount > 0) {
+          <span class="day-count">{{ day.interviewCount }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  @if (selectedDate()) {
+    <button class="filter-clear" (click)="clearFilter()">Clear Filter</button>
+  }
+
+  <!-- Interview List -->
+  <div class="interview-list-section">
+    <h3 class="list-title">
+      @if (selectedDate()) {
+        Interviews on {{ selectedDate() | date:'mediumDate' }}
+      } @else {
+        Upcoming Interviews
+      }
+    </h3>
+
+    @if (filteredInterviews().length === 0) {
+      <p class="no-interviews">No interviews scheduled</p>
+    } @else {
+      <div class="interview-list">
+        @for (iv of filteredInterviews(); track iv.date + iv.company + iv.jobTitle) {
+          <div class="interview-item">
+            <div class="interview-date">
+              <span class="iv-date-text">{{ iv.date | date:'shortDate' }}</span>
+              @if (iv.startTime) {
+                <span class="iv-time-text">{{ formatTimeRange(iv.startTime, iv.endTime) }}</span>
+              }
+            </div>
+            <div class="interview-details">
+              <div class="iv-company">{{ iv.company }}</div>
+              @if (iv.type) {
+                <span class="interview-type-badge" [ngClass]="'type-' + iv.type">{{ iv.type }}</span>
+              }
+              @if (iv.startTime && iv.endTime) {
+                <span class="iv-duration">{{ formatDuration(iv.startTime, iv.endTime) }}</span>
+              }
+              @if (iv.notes) {
+                <p class="iv-notes">{{ iv.notes }}</p>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Daily Schedule Breakdown (hourly grid) -->
+    @if (selectedDate() && hasTimedInterviews()) {
+      <h3 class="list-title schedule-title">Daily Schedule</h3>
+      <div class="hourly-grid">
+        @for (slot of hourlySlots(); track slot.hour) {
+          <div class="hour-row" [class.highlighted]="slot.isHighlighted">
+            <span class="hour-label">{{ slot.label }}</span>
+            <div class="hour-content">
+              @for (iv of slot.interviews; track iv.company + iv.jobTitle + iv.date) {
+                <div class="hour-interview">
+                  <span class="hi-company">{{ iv.company }}</span>
+                  @if (iv.type) {
+                    <span class="interview-type-badge" [ngClass]="'type-' + iv.type">{{ iv.type }}</span>
+                  }
+                  @if (iv.startTime && iv.endTime) {
+                    <span class="hi-duration">{{ formatDuration(iv.startTime, iv.endTime) }}</span>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

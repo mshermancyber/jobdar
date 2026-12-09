@@ -1,0 +1,534 @@
+<div class="applied-layout">
+  <!-- Main Content -->
+  <div class="applied-main">
+    <div class="page-header">
+      <h1>Applied Jobs CRM</h1>
+      <p>Track your applications, interviews, and communications</p>
+      <div class="search-bar">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search by title, company, or notes..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+      </div>
+      @if (jobs().length > 0) {
+        <div class="pipeline-chips">
+          @for (opt of statusOptions; track opt.value) {
+            <button
+              class="pipeline-chip chip-{{ opt.value }}"
+              [class.active]="statusFilter() === opt.value"
+              (click)="toggleStatusFilter(opt.value)"
+            >
+              {{ opt.label }} <span class="chip-count">{{ statusCounts()[opt.value] || 0 }}</span>
+            </button>
+          }
+          @if (followUpCount() > 0) {
+            <button
+              class="pipeline-chip chip-followup"
+              [class.active]="statusFilter() === 'followup'"
+              (click)="toggleStatusFilter('followup')"
+            >
+              ⏰ Needs follow-up <span class="chip-count">{{ followUpCount() }}</span>
+            </button>
+          }
+          <button class="pipeline-chip chip-stats" [class.active]="statsOpen()" (click)="toggleStats()">
+            📊 Stats
+          </button>
+        </div>
+      }
+
+      @if (statsOpen()) {
+        <div class="stats-panel">
+          @if (statsLoading()) {
+            <div class="loading-center"><span class="spinner"></span></div>
+          }
+          @if (!statsLoading() && stats(); as s) {
+            <div class="stats-headline">
+              <div class="stat-tile">
+                <span class="stat-value">{{ s.total }}</span>
+                <span class="stat-label">Applications</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-value">{{ s.responseRate }}%</span>
+                <span class="stat-label">Response rate</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-value">{{ s.activePipeline }}</span>
+                <span class="stat-label">Active pipeline</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-value">{{ s.medianDaysToResponse ?? '—' }}</span>
+                <span class="stat-label">Median days to response</span>
+              </div>
+            </div>
+
+            @if (s.weekly.length > 0) {
+              <div class="stats-section">
+                <h3 class="stats-title">Applications per week</h3>
+                <div class="weekly-bars">
+                  @for (w of s.weekly; track w.week_start) {
+                    <div class="weekly-col" [title]="w.week_start + ': ' + w.applications">
+                      <div class="weekly-bar" [style.height.%]="(w.applications / maxWeekly()) * 100"></div>
+                      <span class="weekly-count">{{ w.applications }}</span>
+                      <span class="weekly-label">{{ w.week_start.slice(5) }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            <div class="stats-tables">
+              @if (s.byCompany.length > 0) {
+                <div class="stats-section">
+                  <h3 class="stats-title">By company</h3>
+                  <table class="stats-table">
+                    <thead><tr><th>Company</th><th>Applied</th><th>Responses</th><th>Interviews</th><th>Rate</th></tr></thead>
+                    <tbody>
+                      @for (c of s.byCompany; track c.company) {
+                        <tr>
+                          <td class="stats-name">{{ c.company }}</td>
+                          <td>{{ c.applied }}</td>
+                          <td>{{ c.responses }}</td>
+                          <td>{{ c.interviews }}</td>
+                          <td>{{ rate(c.responses, c.applied) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+              @if (s.bySource.length > 0) {
+                <div class="stats-section">
+                  <h3 class="stats-title">By source</h3>
+                  <table class="stats-table">
+                    <thead><tr><th>Source</th><th>Applied</th><th>Responses</th><th>Rate</th></tr></thead>
+                    <tbody>
+                      @for (src of s.bySource; track src.source) {
+                        <tr>
+                          <td class="stats-name">{{ src.source }}</td>
+                          <td>{{ src.applied }}</td>
+                          <td>{{ src.responses }}</td>
+                          <td>{{ rate(src.responses, src.applied) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="loading-center"><span class="spinner"></span></div>
+    }
+
+    @if (error()) {
+      <div class="card" style="text-align:center; color: var(--color-danger);">
+        <p>{{ error() }}</p>
+        <button class="btn btn-secondary btn-sm" (click)="fetchJobs()" style="margin-top:0.75rem;">Retry</button>
+      </div>
+    }
+
+    @if (!loading() && !error() && jobs().length === 0) {
+      <div class="empty-state">
+        <p>No applications yet. Browse the job feed to find opportunities.</p>
+        <a routerLink="/dashboard" class="btn btn-primary" style="margin-top: 1rem;">Browse Jobs</a>
+      </div>
+    }
+
+    @if (jobs().length > 0 && filteredJobs().length === 0) {
+      <div class="card" style="text-align:center; padding: 2rem;">
+        <p class="text-muted">No jobs match your search.</p>
+      </div>
+    }
+
+    @if (filteredJobs().length > 0) {
+      <!-- Desktop table -->
+      <div class="table-container desktop-only">
+        <table class="crm-table">
+          <colgroup>
+            <col style="width: 70px">
+            <col>
+            <col style="width: 130px">
+            <col style="width: 100px">
+            <col style="width: 100px">
+            <col style="width: 80px">
+            <col style="width: 90px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Applied</th>
+              <th>Job Title</th>
+              <th>Company</th>
+              <th>Status</th>
+              <th>Next Interview</th>
+              <th>Last Comm</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (job of filteredJobs(); track job.jobId) {
+              <tr [class.row-selected]="editJobId() === job.jobId">
+                <td class="date-cell">{{ job.appliedDate | date:'shortDate' }}</td>
+                <td class="title-cell">
+                  <a [routerLink]="['/jobs', job.jobId]" class="job-link">{{ job.jobTitle }}</a>
+                  @if (needsFollowUp(job)) {
+                    <span class="followup-badge" title="No contact in {{ daysSinceContact(job) }} days">⏰ {{ daysSinceContact(job) }}d</span>
+                  }
+                  @if (job.recruiterName || job.hiringManagerName) {
+                    <span class="contact-hint">
+                      @if (job.recruiterName) { <span>R: {{ job.recruiterName }}</span> }
+                      @if (job.hiringManagerName) { <span>HM: {{ job.hiringManagerName }}</span> }
+                    </span>
+                  }
+                </td>
+                <td>{{ job.company }}</td>
+                <td>
+                  <select
+                    class="status-select"
+                    [value]="job.status"
+                    (change)="updateField(job.jobId, 'status', $any($event.target).value)"
+                  >
+                    @for (opt of statusOptions; track opt.value) {
+                      <option [value]="opt.value">{{ opt.label }}</option>
+                    }
+                  </select>
+                </td>
+                <td>
+                  @if (nextInterview(job); as next) {
+                    <span class="next-interview">
+                      {{ next.date | date:'shortDate' }}
+                      @if (next.startTime) {
+                        <span class="next-interview-time">{{ formatTimeDisplay(next.startTime) }}</span>
+                      }
+                    </span>
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+                <td class="date-cell">
+                  @if (job.lastCommunicationDate) {
+                    {{ job.lastCommunicationDate | date:'shortDate' }}
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+                <td class="actions-cell">
+                  <button class="btn btn-secondary btn-sm" (click)="openEditJob(job.jobId)" title="Edit details">Edit</button>
+                  <button class="btn btn-danger btn-sm" (click)="removeJob(job.jobId)" title="Remove">✕</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile cards -->
+      <div class="mobile-cards mobile-only">
+        @for (job of filteredJobs(); track job.jobId) {
+          <div class="card mobile-card">
+            <div class="mobile-card-header">
+              <a [routerLink]="['/jobs', job.jobId]" class="job-link">{{ job.jobTitle }}</a>
+              <span class="badge" [class]="statusBadgeClass(job.status)">{{ job.status }}</span>
+              @if (needsFollowUp(job)) {
+                <span class="followup-badge" title="No contact in {{ daysSinceContact(job) }} days">⏰ {{ daysSinceContact(job) }}d</span>
+              }
+            </div>
+            <p class="mobile-company">{{ job.company }}</p>
+            <div class="mobile-field-row">
+              <span class="mobile-label">Applied:</span>
+              <span>{{ job.appliedDate | date:'shortDate' }}</span>
+            </div>
+
+            @if (job.recruiterName) {
+              <div class="mobile-field-row">
+                <span class="mobile-label">Recruiter:</span>
+                <span>{{ job.recruiterName }}</span>
+              </div>
+            }
+
+            @if (nextInterview(job); as next) {
+              <div class="mobile-field-row">
+                <span class="mobile-label">Next:</span>
+                <span class="next-interview">
+                  {{ next.date | date:'shortDate' }}
+                  @if (next.startTime) {
+                    <span class="next-interview-time">{{ formatTimeDisplay(next.startTime) }}</span>
+                  }
+                </span>
+              </div>
+            }
+
+            <div class="mobile-actions">
+              <button class="btn btn-secondary btn-sm" (click)="openEditJob(job.jobId)">Edit</button>
+              <button class="btn btn-danger btn-sm" (click)="removeJob(job.jobId)">✕</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Interview Calendar Side Panel -->
+  <app-interview-calendar
+    [jobs]="jobs()"
+    (dateSelected)="onCalendarDateSelected($event)"
+  ></app-interview-calendar>
+</div>
+
+<!-- Edit Job Detail Modal -->
+@if (editJobId()) {
+  <div class="modal-overlay" (click)="closeEditJob()">
+    <div class="modal-card card edit-modal" (click)="$event.stopPropagation()">
+      @if (editJob(); as job) {
+        <div class="edit-modal-header">
+          <div>
+            <h3>{{ job.jobTitle }}</h3>
+            <p class="modal-subtitle">{{ job.company }}</p>
+          </div>
+          <button class="close-btn" (click)="closeEditJob()">✕</button>
+        </div>
+
+        <div class="edit-form" #editForm>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <select class="form-input" name="status" [value]="job.status">
+                @for (opt of statusOptions; track opt.value) {
+                  <option [value]="opt.value">{{ opt.label }}</option>
+                }
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Communication</label>
+              <input class="form-input" name="lastCommunicationDate" type="date"
+                [value]="toDateInputValue(job.lastCommunicationDate)" />
+            </div>
+          </div>
+
+          <div class="contact-section">
+            <h4 class="section-title">Recruiter</h4>
+            <div class="form-row form-row-3">
+              <div class="form-group">
+                <label class="form-label">Name</label>
+                <input class="form-input" name="recruiterName" type="text"
+                  [value]="job.recruiterName || ''" placeholder="Name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input class="form-input" name="recruiterEmail" type="email"
+                  [value]="job.recruiterEmail || ''" placeholder="Email" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input class="form-input" name="recruiterPhone" type="tel"
+                  [value]="job.recruiterPhone || ''" placeholder="Phone" />
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-section">
+            <h4 class="section-title">Hiring Manager</h4>
+            <div class="form-row form-row-3">
+              <div class="form-group">
+                <label class="form-label">Name</label>
+                <input class="form-input" name="hiringManagerName" type="text"
+                  [value]="job.hiringManagerName || ''" placeholder="Name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input class="form-input" name="hiringManagerEmail" type="email"
+                  [value]="job.hiringManagerEmail || ''" placeholder="Email" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input class="form-input" name="hiringManagerPhone" type="tel"
+                  [value]="job.hiringManagerPhone || ''" placeholder="Phone" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Notes</label>
+            <textarea class="form-input notes-input" name="notes" rows="3"
+              [value]="job.notes || ''"
+              placeholder="Free text notes about this application..."></textarea>
+          </div>
+
+          <!-- Rejection Detection Section -->
+          <div class="contact-section">
+            <h4 class="section-title">Rejection Detection</h4>
+            <p class="text-muted" style="font-size:0.8125rem; margin-bottom:0.5rem;">
+              Paste a rejection email subject/body and we'll auto-detect patterns.
+            </p>
+            <div class="form-group">
+              <label class="form-label">Email Subject</label>
+              <input class="form-input" type="text"
+                [ngModel]="rejectionEmailSubject()"
+                (ngModelChange)="rejectionEmailSubject.set($event)"
+                placeholder="e.g. Regarding your application..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Body</label>
+              <textarea class="form-input" rows="3"
+                [ngModel]="rejectionEmailBody()"
+                (ngModelChange)="rejectionEmailBody.set($event)"
+                placeholder="Paste the full email body here..."></textarea>
+            </div>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <button class="btn btn-primary btn-sm"
+                (click)="checkRejection()"
+                [disabled]="checkingRejection() || (!rejectionEmailSubject() && !rejectionEmailBody())">
+                @if (checkingRejection()) { <span class="spinner"></span> }
+                Check for Rejection
+              </button>
+              @if (rejectionResult()) {
+                @if (rejectionResult()?.rejected) {
+                  <span class="badge badge-red">Rejection Detected!</span>
+                  <span style="font-size:0.75rem;">Status set to rejected</span>
+                } @else {
+                  <span class="badge badge-gray">No rejection patterns found</span>
+                }
+              }
+            </div>
+            @if (rejectionResult()?.matchedPatterns && rejectionResult()!.matchedPatterns.length > 0) {
+              <div style="margin-top:0.5rem; font-size:0.75rem; color: var(--color-danger);">
+                Matched: {{ matchedPatternsText() }}
+              </div>
+            }
+          </div>
+
+          <!-- Closed Job Detection -->
+          <div class="contact-section">
+            <h4 class="section-title">Listing Status</h4>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <button class="btn btn-secondary btn-sm"
+                (click)="checkIfClosed(job.jobId)"
+                [disabled]="checkingClosed()">
+                @if (checkingClosed()) { <span class="spinner"></span> }
+                Check if Closed
+              </button>
+              @if (closedResult()) {
+                @if (closedResult()?.closed) {
+                  <span class="badge badge-red">Listing Closed</span>
+                } @else if (closedResult() && !closedResult()?.closed) {
+                  <span class="badge badge-green">Still Active</span>
+                }
+              }
+            </div>
+            @if (closedResult()?.reason) {
+              <div style="margin-top:0.25rem; font-size:0.75rem; color: var(--color-muted);">
+                {{ closedResult()?.reason }}
+              </div>
+            }
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn btn-secondary" (click)="closeEditJob()">Cancel</button>
+            <button class="btn btn-primary" (click)="saveAllFields(editForm, job.jobId)">
+              @if (savingEdit()) { <span class="spinner"></span> }
+              Save
+            </button>
+          </div>
+
+          <!-- Interviews Section -->
+          <div class="interviews-section">
+            <div class="section-header">
+              <h4>Interviews ({{ job.interviewCount }})</h4>
+              <button class="btn btn-primary btn-sm" (click)="openAddInterview(job.jobId)">+ Add Interview</button>
+            </div>
+
+            @if (job.interviewDates && job.interviewDates.length > 0) {
+              <div class="interview-list">
+                @for (iv of job.interviewDates; track $index) {
+                  <div class="interview-entry">
+                    <span class="iv-date">{{ iv.date | date:'mediumDate' }}</span>
+                    @if (iv.startTime) {
+                      <span class="iv-time">{{ formatTimeDisplay(iv.startTime) }}@if (iv.endTime) { - {{ formatTimeDisplay(iv.endTime) }}}</span>
+                    }
+                    @if (getInterviewNotes(iv); as note) {
+                      <span class="iv-notes">{{ note }}</span>
+                    }
+                    <button class="btn btn-danger btn-xs iv-delete" (click)="removeInterview(job.jobId, $index)" title="Remove interview">✕</button>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="text-muted" style="font-size:0.8125rem; padding: 0.5rem 0;">No interviews scheduled yet.</p>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- Add Interview Modal -->
+@if (showAddInterview()) {
+  <div class="modal-overlay" (click)="closeAddInterview()">
+    <div class="modal-card card" (click)="$event.stopPropagation()">
+      <h3>Schedule Interview</h3>
+      <p class="modal-subtitle">{{ getJobTitle(addInterviewJobId()) }}</p>
+
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" type="date"
+          [value]="newInterview().date"
+          (input)="updateNewInterviewField('date', $any($event.target).value)" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Start Time</label>
+        <select class="form-input"
+          [value]="newInterview().startTime || ''"
+          (change)="updateNewInterviewField('startTime', $any($event.target).value)">
+          <option value="">No specific time</option>
+          @for (t of timeOptions; track t) {
+            <option [value]="t">{{ formatTimeDisplay(t) }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">End Time</label>
+        <select class="form-input"
+          [value]="newInterview().endTime || ''"
+          (change)="updateNewInterviewField('endTime', $any($event.target).value)">
+          <option value="">No end time</option>
+          @for (t of timeOptions; track t) {
+            <option [value]="t">{{ formatTimeDisplay(t) }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Company</label>
+        <input class="form-input" type="text"
+          [value]="newInterview().company || ''"
+          (input)="updateNewInterviewField('company', $any($event.target).value)"
+          placeholder="Auto-populated from job" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea class="form-input" rows="3"
+          [value]="newInterview().notes || ''"
+          (input)="updateNewInterviewField('notes', $any($event.target).value)"
+          placeholder="e.g. Phone screen, Technical, Panel..."></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" (click)="closeAddInterview()">Cancel</button>
+        <button class="btn btn-primary" (click)="addInterview()" [disabled]="!newInterview().date || savingInterview()">
+          @if (savingInterview()) { <span class="spinner"></span> }
+          Schedule
+        </button>
+      </div>
+    </div>
+  </div>
+}

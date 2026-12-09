@@ -1,0 +1,550 @@
+/* Interview Calendar Side Panel */
+
+.calendar-panel {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 0.75rem;
+  flex: 0 0 260px;
+  width: 260px;
+  position: sticky;
+  top: 1rem;
+  align-self: flex-start;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+}
+
+/* ================================
+   Calendar Header
+   ================================ */
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.month-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.month-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.month-nav-btn:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* ================================
+   Filter Bar
+   ================================ */
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--color-primary);
+  padding: 0.375rem 0.5rem;
+  margin-bottom: 0.5rem;
+  background: var(--color-primary-light);
+  border-radius: var(--radius);
+}
+
+.clear-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+}
+
+.clear-btn:hover {
+  text-decoration: underline;
+}
+
+/* ================================
+   Calendar Grid
+   ================================ */
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-bottom: 1rem;
+}
+
+.day-header {
+  text-align: center;
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  padding: 0.25rem 0;
+}
+
+.day-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.75rem;
+  color: var(--color-text);
+  transition: background 0.15s ease;
+  position: relative;
+  user-select: none;
+}
+
+.day-cell.empty {
+  cursor: default;
+}
+
+.day-cell:hover:not(.empty) {
+  background: var(--color-bg);
+}
+
+.day-cell.today {
+  background: var(--color-primary-light);
+}
+
+.day-cell.today .day-number {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.day-cell.selected {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.day-cell.selected .day-number {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.day-cell.selected .day-count {
+  background: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+
+.day-number {
+  line-height: 1;
+}
+
+/* Count badge replacing the dot */
+.day-dot {
+position: absolute;
+bottom: 2px;
+left: 50%;
+transform: translateX(-50%);
+width: 5px;
+height: 5px;
+border-radius: 50%;
+background: var(--color-primary);
+}
+
+.day-cell.has-interview:not(.selected) .day-count {
+  background: #4ade80;
+  color: #065f46;
+}
+
+[data-theme="light"] .day-cell.has-interview:not(.selected) .day-count {
+  background: #22c55e;
+  color: #ffffff;
+}
+
+/* ================================
+   Interview List
+   ================================ */
+
+.interview-list-section {
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.list-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.5rem;
+}
+
+.no-interviews {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.interview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.interview-item {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.interview-date {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.iv-date-text {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.iv-time-text {
+  font-size: 0.625rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  display: block;
+  margin-top: 1px;
+}
+
+.iv-time-text {
+  font-size: 0.625rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  margin-top: 1px;
+}
+
+.interview-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.iv-company {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text);
+  margin-bottom: 0.125rem;
+}
+
+.iv-duration {
+  font-size: 0.625rem;
+  color: var(--color-text-secondary);
+  margin-left: 0.25rem;
+  white-space: nowrap;
+}
+
+.iv-notes {
+  font-size: 0.6875rem;
+  color: var(--color-text-secondary);
+  font-style: italic;
+  margin-top: 0.125rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ================================
+   Daily Schedule Breakdown
+   ================================ */
+
+.daily-schedule-section {
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.75rem;
+}
+
+.schedule-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.schedule-row {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.375rem 0.25rem;
+  border-radius: var(--radius);
+  transition: background 0.15s ease;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.1);
+}
+
+.schedule-row:last-child {
+  border-bottom: none;
+}
+
+.schedule-row.current-hour {
+  background: var(--color-primary-light);
+  border-radius: var(--radius);
+  border-bottom-color: transparent;
+}
+
+.schedule-time {
+  flex-shrink: 0;
+  width: 52px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  padding-top: 1px;
+}
+
+.schedule-row.current-hour .schedule-time {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.schedule-slots {
+  flex: 1;
+  min-width: 0;
+}
+
+.schedule-available {
+  font-size: 0.625rem;
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+.schedule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  padding: 0.25rem 0.375rem;
+  background: rgba(74, 222, 128, 0.08);
+  border-left: 2px solid #4ade80;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin-bottom: 2px;
+  font-size: 0.6875rem;
+}
+
+.schedule-item:last-child {
+  margin-bottom: 0;
+}
+
+.schedule-item-time {
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.schedule-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.schedule-item-company {
+  font-weight: 600;
+  color: var(--color-text);
+  font-size: 0.6875rem;
+}
+
+.schedule-item-title {
+  color: var(--color-text-secondary);
+  font-size: 0.625rem;
+}
+
+.schedule-item-notes {
+  color: var(--color-text-secondary);
+  font-style: italic;
+  font-size: 0.625rem;
+}
+
+/* ================================
+   Daily Schedule Hourly Grid
+   ================================ */
+
+.schedule-title {
+  margin-top: 0.75rem;
+}
+
+.hourly-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 0.375rem;
+}
+
+.hour-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  padding: 0.25rem 0.375rem;
+  border-radius: var(--radius);
+  font-size: 0.75rem;
+  min-height: 1.75rem;
+}
+
+.hour-row.highlighted {
+  background: rgba(99, 102, 241, 0.08);
+  border-left: 2px solid var(--color-primary);
+}
+
+:host-context([data-theme="light"]) .hour-row.highlighted {
+  background: #eef2ff;
+}
+
+.hour-label {
+  flex-shrink: 0;
+  width: 52px;
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-align: right;
+  padding-top: 1px;
+}
+
+.hour-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.hour-interview {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.hi-company {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.hi-duration {
+  font-size: 0.625rem;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* ================================
+
+/* ================================
+   Interview type badges
+   ================================ */
+
+.interview-type-badge {
+  font-size: 0.5625rem;
+  font-weight: 600;
+  padding: 0.0625rem 0.3125rem;
+  border-radius: var(--radius);
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.type-phone { background: #dbeafe; color: #1e40af; }
+.type-technical { background: #fef3c7; color: #92400e; }
+.type-behavioral { background: #d1fae5; color: #065f46; }
+.type-onsite { background: #ede9fe; color: #5b21b6; }
+.type-final { background: #fce7f3; color: #9d174d; }
+
+:host-context([data-theme="light"]) .type-phone { background: #dbeafe; color: #1e40af; }
+:host-context([data-theme="light"]) .type-technical { background: #fef3c7; color: #92400e; }
+:host-context([data-theme="light"]) .type-behavioral { background: #d1fae5; color: #065f46; }
+:host-context([data-theme="light"]) .type-onsite { background: #ede9fe; color: #5b21b6; }
+:host-context([data-theme="light"]) .type-final { background: #fce7f3; color: #9d174d; }
+
+.iv-duration {
+  font-size: 0.625rem;
+  color: var(--color-text-secondary);
+  margin-left: 0.25rem;
+  white-space: nowrap;
+}
+
+/* ================================
+   Daily Schedule Hourly Grid
+   ================================ */
+
+.schedule-title {
+  margin-top: 0.75rem;
+}
+
+.hourly-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 0.375rem;
+}
+
+.hour-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  padding: 0.25rem 0.375rem;
+  border-radius: var(--radius);
+  font-size: 0.75rem;
+  min-height: 1.75rem;
+}
+
+.hour-row.highlighted {
+  background: rgba(99, 102, 241, 0.08);
+  border-left: 2px solid var(--color-primary);
+}
+
+:host-context([data-theme="light"]) .hour-row.highlighted {
+  background: #eef2ff;
+}
+
+.hour-label {
+  flex-shrink: 0;
+  width: 52px;
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-align: right;
+  padding-top: 1px;
+}
+
+.hour-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.hour-interview {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.hi-company {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.hi-duration {
+  font-size: 0.625rem;
+  color: var(--color-primary);
+  font-weight: 500;
+}

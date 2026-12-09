@@ -1,0 +1,123 @@
+<div class="calendar-container">
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="loading-center">
+      <span class="spinner"></span>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (!loading() && error()) {
+    <div class="state-container">
+      <div class="state-icon error-icon">⚠</div>
+      <p class="state-message">{{ error() }}</p>
+      <button class="btn btn-primary" (click)="fetchJobs()">Retry</button>
+    </div>
+  }
+
+  <!-- Calendar Content -->
+  @if (!loading() && !error()) {
+    <!-- Month Navigation -->
+    <div class="month-nav">
+      <button class="nav-btn" (click)="previousMonth()" aria-label="Previous month">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <h2 class="month-title">{{ monthTitle() }}</h2>
+      <button class="nav-btn" (click)="nextMonth()" aria-label="Next month">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Day Names Row -->
+    <div class="day-names">
+      @for (name of dayNames; track name) {
+        <div class="day-name">{{ name }}</div>
+      }
+    </div>
+
+    <!-- Calendar Grid -->
+    <div class="calendar-grid">
+      @for (week of weeks(); track week.days[0].fullDate) {
+        <div class="week-row">
+          @for (day of week.days; track day.fullDate) {
+            <button
+              class="day-cell"
+              [class.current-month]="day.isCurrentMonth"
+              [class.other-month]="!day.isCurrentMonth"
+              [class.today]="day.isToday"
+              [class.selected]="isSelected(day.fullDate)"
+              [class.has-interviews]="day.interviews.length > 0"
+              (click)="selectDate(day.fullDate)"
+              [attr.aria-label]="day.fullDate"
+            >
+              <span class="day-number">{{ day.date }}</span>
+              @if (day.interviews.length > 0) {
+                <span class="interview-dot"></span>
+              }
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Selected Date Interviews -->
+    @if (selectedDate()) {
+      <div class="selected-date-section">
+        <h3 class="selected-date-title">
+          Interviews on {{ selectedDate() | date:'mediumDate' }}
+        </h3>
+
+        @if (selectedInterviews().length === 0) {
+          <p class="no-interviews">No interviews scheduled for this date.</p>
+        } @else {
+          <div class="interview-list">
+            @for (iv of selectedInterviews(); track iv.jobTitle + iv.date) {
+              <div class="interview-card">
+                <div class="interview-card-header">
+                  <h4 class="interview-job-title">{{ iv.jobTitle }}</h4>
+                  <span
+                    class="interview-type-chip"
+                    [style.background-color]="interviewTypeColor(iv.type)"
+                  >
+                    {{ interviewTypeLabel(iv.type) }}
+                  </span>
+                </div>
+                <p class="interview-company">{{ iv.company }}</p>
+                @if (iv.startTime || iv.endTime) {
+                  <div class="interview-meta">
+                    <span class="interview-time">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                      </svg>
+                      {{ formatTimeRange(iv.startTime, iv.endTime) }}
+                    </span>
+                    @if (iv.startTime && iv.endTime) {
+                      <span class="interview-duration">{{ formatDuration(iv.startTime, iv.endTime) }}</span>
+                    }
+                  </div>
+                }
+                @if (iv.notes) {
+                  <p class="interview-notes">{{ iv.notes }}</p>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Empty State: no interviews at all -->
+    @if (!hasInterviews()) {
+      <div class="state-container">
+        <div class="state-icon empty-icon">📅</div>
+        <p class="state-message">No interviews scheduled</p>
+        <p class="state-subtitle">Add interviews to your applied jobs to see them here.</p>
+      </div>
+    }
+  }
+</div>

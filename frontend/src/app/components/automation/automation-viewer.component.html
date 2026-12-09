@@ -1,0 +1,198 @@
+<div class="automation-viewer">
+  <div class="card">
+    <h2 class="section-title">Job Application Automation</h2>
+    <p class="section-desc">
+      Paste a job application URL and let the AI-driven automation agent fill out forms for you.
+    </p>
+
+    <!-- Workday login: stored encrypted in jobdar, reused across every Workday tenant -->
+    <div class="wd-login" style="margin:0.5rem 0 1rem; padding:0.75rem; border:1px solid var(--border-color,#333); border-radius:8px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+        <strong style="font-size:0.9rem;">Workday Login 🔒</strong>
+        @if (wdHasCreds() && !wdEditing()) {
+          <span style="font-size:0.8rem; opacity:0.85;">
+            Saved for {{ wdEmail() }}
+            <button class="btn btn-secondary btn-sm" (click)="wdEditing.set(true)" style="margin-left:0.4rem;">Update</button>
+          </span>
+        }
+      </div>
+      @if (!wdHasCreds() || wdEditing()) {
+        <p style="font-size:0.78rem; opacity:0.75; margin:0.35rem 0;">
+          Enter your Workday email + password once — stored encrypted in jobdar and reused for every Workday company.
+          You'll solve any CAPTCHA / email verification yourself in the live view.
+        </p>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+          <input type="email" [(ngModel)]="wdEmailInput" placeholder="Workday email" class="url-input" style="flex:1; min-width:180px;" [disabled]="wdSaving()" />
+          <input type="password" [(ngModel)]="wdPassword" placeholder="Workday password" class="url-input" style="flex:1; min-width:180px;" [disabled]="wdSaving()" />
+          <button class="btn btn-primary btn-sm" (click)="saveWorkdayLogin()" [disabled]="wdSaving() || !wdPassword">
+            {{ wdSaving() ? 'Saving…' : 'Save' }}
+          </button>
+        </div>
+      }
+      @if (wdMsg()) { <p style="font-size:0.8rem; margin-top:0.4rem; color:var(--color-primary,#4CAF50);">{{ wdMsg() }}</p> }
+    </div>
+
+    <!-- Input section -->
+    <div class="inputs-section">
+      <div class="url-row">
+        <input
+          type="url"
+          [(ngModel)]="url"
+          placeholder="https://careers.company.com/apply/..."
+          class="url-input"
+          (keydown.enter)="start()"
+          [disabled]="isRunning()"
+        />
+        @if (!isRunning()) {
+          <button class="btn btn-primary btn-sm" (click)="start()" [disabled]="!url">Start</button>
+        } @else {
+          <button class="btn btn-danger btn-sm" (click)="stop()">Stop</button>
+        }
+      </div>
+
+      <div class="options-row">
+        <div class="option-group">
+          <label class="option-label">Custom Instructions (optional)</label>
+          <textarea
+            [(ngModel)]="customInstructions"
+            placeholder="E.g., 'Use my abbreviated name', 'Skip salary questions'..."
+            class="instructions-input"
+            rows="2"
+            [disabled]="isRunning()"
+          ></textarea>
+        </div>
+        <div class="option-group">
+          <label class="option-label">Max Steps: {{ maxSteps() }}</label>
+          <input
+            type="range"
+            [ngModel]="maxSteps()"
+            (ngModelChange)="maxSteps.set($event)"
+            min="5"
+            max="50"
+            step="1"
+            class="steps-slider"
+            [disabled]="isRunning()"
+          />
+          <div class="slider-labels">
+            <span>5</span>
+            <span>50</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live browser view -->
+    @if (taskId()) {
+      <div class="live-view-panel">
+        <h3 class="panel-title">Live Browser View</h3>
+        <div class="screenshot-container">
+          @if (currentScreenshot()) {
+            <img
+              [src]="'data:image/png;base64,' + currentScreenshot()"
+              alt="Browser screenshot"
+              class="screenshot-img"
+            />
+          } @else {
+            <div class="screenshot-placeholder">
+              <span class="spinner"></span>
+              <p>Waiting for browser frame...</p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Status timeline -->
+    @if (statusLog().length > 0) {
+      <div class="status-timeline">
+        <h3 class="panel-title">Status Timeline</h3>
+        <div class="timeline-scroll">
+          @for (entry of statusLog(); track entry.timestamp) {
+            <div class="timeline-entry" [class]="'entry-' + entry.type">
+              <span class="entry-time">{{ entry.timestamp | date:'HH:mm:ss' }}</span>
+              <span class="entry-dot"></span>
+              <span class="entry-msg">{{ entry.message }}</span>
+              @if (entry.step) {
+                <span class="entry-step">Step {{ entry.step }}</span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Result summary card -->
+    @if (result()) {
+      <div class="result-card" [class]="'result-' + result()?.status">
+        <h3 class="panel-title">Result Summary</h3>
+
+        <div class="result-badges">
+          <span class="badge" [class]="'badge-' + result()?.status">
+            {{ result()?.status === 'success' ? '✓ Applied' : result()?.status === 'partial' ? '⚠ Partial' : '✗ Failed' }}
+          </span>
+        </div>
+
+        <div class="result-stats">
+          <div class="stat">
+            <span class="stat-value">{{ result()?.stepsTaken }}</span>
+            <span class="stat-label">Steps</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">{{ result()?.fieldsFilled?.length || 0 }}</span>
+            <span class="stat-label">Fields Filled</span>
+          </div>
+          @if (result()?.errors?.length) {
+            <div class="stat stat-errors">
+              <span class="stat-value">{{ result()?.errors?.length }}</span>
+              <span class="stat-label">Errors</span>
+            </div>
+          }
+        </div>
+
+        @if (result()?.summary) {
+          <p class="result-summary-text">{{ result()?.summary }}</p>
+        }
+
+        @if (result()?.errors?.length) {
+          <div class="result-errors">
+            <h4>Issues:</h4>
+            <ul>
+              @for (err of result()?.errors; track $index) {
+                <li>{{ err }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        <!-- Thumbnail grid of screenshots -->
+        @if (screenshots().length > 0) {
+          <div class="screenshot-thumbnails">
+            <h4>Screenshots ({{ screenshots().length }})</h4>
+            <div class="thumbnail-grid">
+              @for (shot of screenshots(); track $index) {
+                <div class="thumbnail-item" (click)="viewScreenshot(shot)" [title]="'Screenshot ' + ($index + 1)">
+                  <img [src]="'data:image/png;base64,' + shot" alt="Screenshot {{ $index + 1 }}" class="thumbnail-img" />
+                  <span class="thumbnail-num">{{ $index + 1 }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Inline status (while running) -->
+    @if (taskId() && !result() && statusLog().length === 0) {
+      <div class="status-card" [class]="'status-' + status()">
+        <div class="status-row">
+          <span class="status-dot" [class]="'dot-' + status()"></span>
+          <span class="status-label">{{ status() }}</span>
+        </div>
+        <p class="status-msg">{{ message() }}</p>
+        @if (url) {
+          <p class="status-url">Target: {{ url }}</p>
+        }
+      </div>
+    }
+  </div>
+</div>
